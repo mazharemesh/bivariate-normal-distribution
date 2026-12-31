@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Two Variables, One Picture | Bivariate Normal Exhibition</title>
+  <script src="https://plot.ly"></script>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --teal: #2dd4bf;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 24px 30px; margin-bottom: 20px;
+    }
+    .tag { color: var(--accent); font-weight: 700; font-size: 0.85rem; letter-spacing: 1px; }
+    h1 { margin: 6px 0; font-size: 2rem; }
+    .subtitle { color: var(--muted); margin: 0; }
+    .controls {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px; background: var(--card); border: 1px solid var(--border);
+      padding: 18px; border-radius: 14px; margin-bottom: 20px;
+    }
+    .control-group label { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--teal); font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 8px; cursor: pointer; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; margin-bottom: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px;
+    }
+    .card h3 { margin-top: 0; color: var(--accent); font-size: 1.1rem; }
+    .plot-box { width: 100%; height: 370px; }
+    .formula-box { font-size: 0.95rem; line-height: 1.7; color: #e2e8f0; overflow-x: auto; }
+    .moments-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    .stat { background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
+    .stat span { display: block; color: var(--muted); font-size: 0.8rem; }
+    .stat strong { font-size: 1.15rem; color: var(--teal); }
+    footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="tag">ST2CT0324 MULTIVARIATE DISTRIBUTIONS • RCSS COCHIN</div>
+  <h1>Two Variables, One Picture: Bivariate Normal Distribution</h1>
+  <p class="subtitle">Interactive Exhibition Modeling Daily Study Hours (X) & Exam Score (Y)</p>
+</header>
+
+<!-- INTERACTIVE PARAMETER SLIDERS -->
+<div class="controls">
+  <div class="control-group">
+    <label>Correlation (ρ): <span id="val-rho">0.75</span></label>
+    <input type="range" id="rho" min="-0.95" max="0.95" step="0.05" value="0.75">
+  </div>
+  <div class="control-group">
+    <label>Mean Study Hrs (μₓ): <span id="val-mux">5.0</span></label>
+    <input type="range" id="mux" min="2" max="8" step="0.5" value="5.0">
+  </div>
+  <div class="control-group">
+    <label>Mean Exam Score (μᵧ): <span id="val-muy">72</span></label>
+    <input type="range" id="muy" min="50" max="85" step="1" value="72">
+  </div>
+  <div class="control-group">
+    <label>Slice Condition X = x: <span id="val-sx">6.5</span></label>
+    <input type="range" id="sx" min="1" max="9" step="0.5" value="6.5">
+  </div>
+  <div class="control-group">
+    <label>Slice Condition Y = y: <span id="val-sy">80</span></label>
+    <input type="range" id="sy" min="40" max="100" step="2" value="80">
+  </div>
+</div>
+
+<!-- ROW 1: 3D SURFACE & 2D CONTOUR -->
+<div class="grid-2">
+  <div class="card">
+    <h3>1. Joint PDF: 3D Surface \( f(x, y) \)</h3>
+    <div id="plot-3d" class="plot-box"></div>
+  </div>
+  <div class="card">
+    <h3>2. Joint PDF: Elliptical Contours & Conditional Slice Lines</h3>
+    <div id="plot-contour" class="plot-box"></div>
+  </div>
+</div>
+
+<!-- ROW 2: JOINT CDF & MARGINALS -->
+<div class="grid-2">
+  <div class="card">
+    <h3>3. Joint CDF: \( F(x, y) = P(X \le x, Y \le y) \)</h3>
+    <div id="plot-cdf" class="plot-box"></div>
+  </div>
+  <div class="card">
+    <h3>4. Marginal Distributions: \( f_X(x) \) & \( f_Y(y) \)</h3>
+    <div id="plot-marginals" class="plot-box"></div>
+  </div>
+</div>
+
+<!-- ROW 3: CONDITIONAL DISTRIBUTIONS -->
+<div class="grid-2">
+  <div class="card">
+    <h3>5. Conditional Slice: \( Y \mid X = x \)</h3>
+    <div id="plot-cond-y" class="plot-box"></div>
+  </div>
+  <div class="card">
+    <h3>6. Conditional Slice: \( X \mid Y = y \)</h3>
+    <div id="plot-cond-x" class="plot-box"></div>
+  </div>
+</div>
+
+<!-- ROW 4: FORMULAS, MOMENTS & REFERENCES -->
+<div class="grid-2">
+  <div class="card formula-box">
+    <h3>Analytical Formulations</h3>
+    <p><strong>Joint PDF:</strong> \( f(x,y) = \frac{1}{2\pi\sigma_X\sigma_Y\sqrt{1-\rho^2}} \exp\!\left(-\frac{z_X^2 - 2\rho z_X z_Y + z_Y^2}{2(1-\rho^2)}\right) \)</p>
+    <p><strong>Joint CDF:</strong> \( F(x,y) = \int_{-\infty}^x \int_{-\infty}^y f(u,v)\,dv\,du \) (Evaluated numerically)</p>
+    <p><strong>Joint MGF:</strong> \( M(t_1,t_2) = \exp\!\left(\mu_X t_1 + \mu_Y t_2 + \frac{1}{2}(\sigma_X^2 t_1^2 + 2\rho\sigma_X\sigma_Y t_1 t_2 + \sigma_Y^2 t_2^2)\right) \)</p>
+    <p><strong>Joint CF:</strong> \( \varphi(t_1,t_2) = \exp\!\left(i(\mu_X t_1 + \mu_Y t_2) - \frac{1}{2}(\sigma_X^2 t_1^2 + 2\rho\sigma_X\sigma_Y t_1 t_2 + \sigma_Y^2 t_2^2)\right) \)</p>
+    <p><strong>Conditionals:</strong> \( Y|X=x \sim \mathcal{N}\!\left(\mu_Y + \rho\frac{\sigma_Y}{\sigma_X}(x-\mu_X),\, \sigma_Y^2(1-\rho^2)\right) \)</p>
+  </div>
+  <div class="card">
+    <h3>Live Moments & References</h3>
+    <div class="moments-grid">
+      <div class="stat"><span>Mean Vector (μₓ, μᵧ)</span><strong id="stat-mean">(5.0, 72.0)</strong></div>
+      <div class="stat"><span>Variances (σₓ², σᵧ²)</span><strong>(2.25, 100.0)</strong></div>
+      <div class="stat"><span>Covariance Cov(X,Y)</span><strong id="stat-cov">+11.25</strong></div>
+      <div class="stat"><span>Conditional SD (Y|X)</span><strong id="stat-csd">6.61</strong></div>
+    </div>
+    <p style="font-size:0.85rem; color:var(--muted); margin-top:16px; line-height:1.5;">
+      <strong>References:</strong><br>
+      1. Hogg, R. V., McKean, J. W., & Craig, A. T. (2019). <em>Introduction to Mathematical Statistics</em> (8th ed.). Pearson.<br>
+      2. Johnson, R. A., & Wichern, D. W. (2007). <em>Applied Multivariate Statistical Analysis</em> (6th ed.). Pearson.<br>
+      3. Casella, G., & Berger, R. L. (2002). <em>Statistical Inference</em> (2nd ed.). Duxbury.
+    </p>
+  </div>
+</div>
+
+<footer>Prepared for Prof. (Dr.) T.M. Jacob • Department of Statistics, Rajagiri College of Social Sciences</footer>
+
+<script>
+  const sx_sd = 1.5, sy_sd = 10.0;
+  const darkLayout = {
+    paper_bgcolor: '#131c31', plot_bgcolor: '#0f172a',
+    font: { color: '#e2e8f0', size: 11 },
+    margin: { l: 45, r: 20, t: 25, b: 40 }
+  };
+
+  function normPdf(x, m, s) {
+    return (1 / (s * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - m) / s, 2));
+  }
+
+  function updatePlots() {
+    const rho = parseFloat(document.getElementById('rho').value);
+    const mux = parseFloat(document.getElementById('mux').value);
+    const muy = parseFloat(document.getElementById('muy').value);
+    const sliceX = parseFloat(document.getElementById('sx').value);
+    const sliceY = parseFloat(document.getElementById('sy').value);
+
+    document.getElementById('val-rho').textContent = rho.toFixed(2);
+    document.getElementById('val-mux').textContent = mux.toFixed(1);
+    document.getElementById('val-muy').textContent = muy.toFixed(0);
+    document.getElementById('val-sx').textContent = sliceX.toFixed(1);
+    document.getElementById('val-sy').textContent = sliceY.toFixed(0);
+
+    const cov = rho * sx_sd * sy_sd;
+    const condSdY = sy_sd * Math.sqrt(1 - rho * rho);
+    const condSdX = sx_sd * Math.sqrt(1 - rho * rho);
+    document.getElementById('stat-mean').textContent = `(${mux.toFixed(1)}, ${muy.toFixed(1)})`;
+    document.getElementById('stat-cov').textContent = cov.toFixed(2);
+    document.getElementById('stat-csd').textContent = condSdY.toFixed(2);
+
+    const N = 45;
+    const xArr = Array.from({length: N}, (_, i) => 0.5 + (9.5 * i) / (N - 1));
+    const yArr = Array.from({length: N}, (_, i) => 35 + (70 * i) / (N - 1));
+    const dx = xArr[1] - xArr[0], dy = yArr[1] - yArr[0];
+
+    let zPdf = [], zCdf = [];
+    const denom = 2 * Math.PI * sx_sd * sy_sd * Math.sqrt(1 - rho * rho);
+
+    for (let j = 0; j < N; j++) {
+      let rowPdf = [];
+      for (let i = 0; i < N; i++) {
+        let zx = (xArr[i] - mux) / sx_sd;
+        let zy = (yArr[j] - muy) / sy_sd;
+        let expo = -(zx * zx - 2 * rho * zx * zy + zy * zy) / (2 * (1 - rho * rho));
+        rowPdf.push(Math.exp(expo) / denom);
+      }
+      zPdf.push(rowPdf);
+    }
+
+    // Numerical 2D Riemann sum for Joint CDF
+    for (let j = 0; j < N; j++) {
+      let rowCdf = [];
+      for (let i = 0; i < N; i++) {
+        let sum = 0;
+        for (let jj = 0; jj <= j; jj++) {
+          for (let ii = 0; ii <= i; ii++) sum += zPdf[jj][ii] * dx * dy;
+        }
+        rowCdf.push(Math.min(1, sum));
+      }
+      zCdf.push(rowCdf);
+    }
+
+    // 1. 3D Surface
+    Plotly.react('plot-3d', [{
+      x: xArr, y: yArr, z: zPdf, type: 'surface', colorscale: 'Viridis', showscale: false
+    }], {
+      ...darkLayout, margin: { l: 0, r: 0, t: 10, b: 10 },
+      scene: { xaxis: {title: 'Study Hrs (X)'}, yaxis: {title: 'Score (Y)'}, zaxis: {title: 'f(x,y)'} }
+    });
+
+    // 2. Contour + Slice Lines
+    Plotly.react('plot-contour', [
+      { x: xArr, y: yArr, z: zPdf, type: 'contour', colorscale: 'Viridis', showscale: false },

@@ -5,10 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Two Variables, One Picture | Bivariate Normal Exhibition</title>
   <script src="https://plot.ly"></script>
-  <script>
-    window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] } };
-  </script>
-  <script id="MathJax-script" async src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -171,35 +168,43 @@
     const cov = rho * sx_sd * sy_sd;
     const condSdY = sy_sd * Math.sqrt(1 - rho * rho);
     const condSdX = sx_sd * Math.sqrt(1 - rho * rho);
-    document.getElementById('stat-mean').textContent = `(${mux.toFixed(1)}, ${muy.toFixed(1)})`;
+    document.getElementById('stat-mean').textContent = '(' + mux.toFixed(1) + ', ' + muy.toFixed(1) + ')';
     document.getElementById('stat-cov').textContent = cov.toFixed(2);
     document.getElementById('stat-csd').textContent = condSdY.toFixed(2);
 
     const N = 45;
-    const xArr = Array.from({length: N}, (_, i) => 0.5 + (9.5 * i) / (N - 1));
-    const yArr = Array.from({length: N}, (_, i) => 35 + (70 * i) / (N - 1));
-    const dx = xArr[1] - xArr[0], dy = yArr[1] - yArr[0];
+    const xArr = [];
+    const yArr = [];
+    for (let i = 0; i < N; i++) {
+      xArr.push(0.5 + (9.5 * i) / (N - 1));
+      yArr.push(35 + (70 * i) / (N - 1));
+    }
+    const dx = xArr[1] - xArr[0];
+    const dy = yArr[1] - yArr[0];
 
-    let zPdf = [], zCdf = [];
+    const zPdf = [];
+    const zCdf = [];
     const denom = 2 * Math.PI * sx_sd * sy_sd * Math.sqrt(1 - rho * rho);
 
     for (let j = 0; j < N; j++) {
-      let rowPdf = [];
+      const rowPdf = [];
       for (let i = 0; i < N; i++) {
-        let zx = (xArr[i] - mux) / sx_sd;
-        let zy = (yArr[j] - muy) / sy_sd;
-        let expo = -(zx * zx - 2 * rho * zx * zy + zy * zy) / (2 * (1 - rho * rho));
+        const zx = (xArr[i] - mux) / sx_sd;
+        const zy = (yArr[j] - muy) / sy_sd;
+        const expo = -(zx * zx - 2 * rho * zx * zy + zy * zy) / (2 * (1 - rho * rho));
         rowPdf.push(Math.exp(expo) / denom);
       }
       zPdf.push(rowPdf);
     }
 
     for (let j = 0; j < N; j++) {
-      let rowCdf = [];
+      const rowCdf = [];
       for (let i = 0; i < N; i++) {
         let sum = 0;
         for (let jj = 0; jj <= j; jj++) {
-          for (let ii = 0; ii <= i; ii++) sum += zPdf[jj][ii] * dx * dy;
+          for (let ii = 0; ii <= i; ii++) {
+            sum += zPdf[jj][ii] * dx * dy;
+          }
         }
         rowCdf.push(Math.min(1, sum));
       }
@@ -209,11 +214,12 @@
     Plotly.react('plot-3d', [{
       x: xArr, y: yArr, z: zPdf, type: 'surface', colorscale: 'Viridis', showscale: false
     }], {
-      ...darkLayout, margin: { l: 0, r: 0, t: 10, b: 10 },
+      paper_bgcolor: '#131c31', plot_bgcolor: '#0f172a', font: { color: '#e2e8f0', size: 11 },
+      margin: { l: 0, r: 0, t: 10, b: 10 },
       scene: { xaxis: {title: 'Study Hrs (X)'}, yaxis: {title: 'Score (Y)'}, zaxis: {title: 'f(x,y)'} }
     });
 
     Plotly.react('plot-contour', [
       { x: xArr, y: yArr, z: zPdf, type: 'contour', colorscale: 'Viridis', showscale: false },
-      { x: [sliceX, sliceX], y:, mode: 'lines', line: {color: '#f43f5e', width: 2, dash: 'dash'}, name: `X=${sliceX}` },
-      { x: [0.5, 10], y: [sliceY, sliceY], mode: 'lines', line: {color: '#38bdf8', width: 2, dash: 'dash'}, name: `Y=${sliceY}` }
+      { x: [sliceX, sliceX], y:, mode: 'lines', line: {color: '#f43f5e', width: 2, dash: 'dash'}, name: 'X=' + sliceX },
+      { x: [0.5, 10], y: [sliceY, sliceY], mode: 'lines', line: {color: '#38bdf8', width: 2, dash: 'dash'}, name: 'Y=' + sliceY }

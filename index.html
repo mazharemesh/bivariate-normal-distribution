@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Two Variables, One Picture | Bivariate Normal Exhibition</title>
   <script src="https://plot.ly"></script>
-  <script src="https://jsdelivr.net"></script>
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] } };
+  </script>
+  <script id="MathJax-script" async src="https://jsdelivr.net"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -40,7 +43,7 @@
     }
     .card h3 { margin-top: 0; color: var(--accent); font-size: 1.1rem; }
     .plot-box { width: 100%; height: 370px; }
-    .formula-box { font-size: 0.95rem; line-height: 1.7; color: #e2e8f0; overflow-x: auto; }
+    .formula-box { font-size: 0.95rem; line-height: 1.8; color: #e2e8f0; overflow-x: auto; }
     .moments-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
     .stat { background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
     .stat span { display: block; color: var(--muted); font-size: 0.8rem; }
@@ -56,7 +59,6 @@
   <p class="subtitle">Interactive Exhibition Modeling Daily Study Hours (X) & Exam Score (Y)</p>
 </header>
 
-<!-- INTERACTIVE PARAMETER SLIDERS -->
 <div class="controls">
   <div class="control-group">
     <label>Correlation (ρ): <span id="val-rho">0.75</span></label>
@@ -80,7 +82,6 @@
   </div>
 </div>
 
-<!-- ROW 1: 3D SURFACE & 2D CONTOUR -->
 <div class="grid-2">
   <div class="card">
     <h3>1. Joint PDF: 3D Surface \( f(x, y) \)</h3>
@@ -92,7 +93,6 @@
   </div>
 </div>
 
-<!-- ROW 2: JOINT CDF & MARGINALS -->
 <div class="grid-2">
   <div class="card">
     <h3>3. Joint CDF: \( F(x, y) = P(X \le x, Y \le y) \)</h3>
@@ -104,7 +104,6 @@
   </div>
 </div>
 
-<!-- ROW 3: CONDITIONAL DISTRIBUTIONS -->
 <div class="grid-2">
   <div class="card">
     <h3>5. Conditional Slice: \( Y \mid X = x \)</h3>
@@ -116,7 +115,6 @@
   </div>
 </div>
 
-<!-- ROW 4: FORMULAS, MOMENTS & REFERENCES -->
 <div class="grid-2">
   <div class="card formula-box">
     <h3>Analytical Formulations</h3>
@@ -196,7 +194,6 @@
       zPdf.push(rowPdf);
     }
 
-    // Numerical 2D Riemann sum for Joint CDF
     for (let j = 0; j < N; j++) {
       let rowCdf = [];
       for (let i = 0; i < N; i++) {
@@ -209,7 +206,6 @@
       zCdf.push(rowCdf);
     }
 
-    // 1. 3D Surface
     Plotly.react('plot-3d', [{
       x: xArr, y: yArr, z: zPdf, type: 'surface', colorscale: 'Viridis', showscale: false
     }], {
@@ -217,6 +213,7 @@
       scene: { xaxis: {title: 'Study Hrs (X)'}, yaxis: {title: 'Score (Y)'}, zaxis: {title: 'f(x,y)'} }
     });
 
-    // 2. Contour + Slice Lines
     Plotly.react('plot-contour', [
       { x: xArr, y: yArr, z: zPdf, type: 'contour', colorscale: 'Viridis', showscale: false },
+      { x: [sliceX, sliceX], y:, mode: 'lines', line: {color: '#f43f5e', width: 2, dash: 'dash'}, name: `X=${sliceX}` },
+      { x: [0.5, 10], y: [sliceY, sliceY], mode: 'lines', line: {color: '#38bdf8', width: 2, dash: 'dash'}, name: `Y=${sliceY}` }

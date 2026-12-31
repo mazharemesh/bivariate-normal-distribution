@@ -4,48 +4,40 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Two Variables, One Picture | Bivariate Normal Exhibition</title>
-  <script src="https://plot.ly"></script>
-  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --border: #1e293b;
-      --accent: #38bdf8;
-      --teal: #2dd4bf;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg: #0b1120; --card: #131c31; --border: #1e293b;
+      --accent: #38bdf8; --teal: #2dd4bf; --rose: #f43f5e;
+      --amber: #fbbf24; --text: #f1f5f9; --muted: #94a3b8;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
     header {
       background: linear-gradient(135deg, #0f172a, #1e1b4b);
       border: 1px solid var(--border); border-radius: 14px;
-      padding: 24px 30px; margin-bottom: 20px;
+      padding: 22px 28px; margin-bottom: 18px;
     }
     .tag { color: var(--accent); font-weight: 700; font-size: 0.85rem; letter-spacing: 1px; }
-    h1 { margin: 6px 0; font-size: 2rem; }
+    h1 { margin: 6px 0; font-size: 1.9rem; }
     .subtitle { color: var(--muted); margin: 0; }
     .controls {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 16px; background: var(--card); border: 1px solid var(--border);
-      padding: 18px; border-radius: 14px; margin-bottom: 20px;
+      padding: 16px 20px; border-radius: 14px; margin-bottom: 18px;
     }
     .control-group label { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--teal); font-weight: 600; }
     input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 8px; cursor: pointer; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; margin-bottom: 20px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px;
-    }
-    .card h3 { margin-top: 0; color: var(--accent); font-size: 1.1rem; }
-    .plot-box { width: 100%; height: 370px; }
-    .formula-box { font-size: 0.95rem; line-height: 1.8; color: #e2e8f0; overflow-x: auto; }
-    .moments-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 18px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .card h3 { margin: 0 0 10px 0; color: var(--accent); font-size: 1.05rem; }
+    canvas { width: 100%; height: 320px; background: #0f172a; border-radius: 10px; display: block; }
+    .formula-box { font-size: 0.92rem; line-height: 1.75; color: #e2e8f0; }
+    .formula-box code { background: #0f172a; padding: 2px 6px; border-radius: 5px; color: #38bdf8; font-family: Consolas, monospace; }
+    .moments-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
     .stat { background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
     .stat span { display: block; color: var(--muted); font-size: 0.8rem; }
     .stat strong { font-size: 1.15rem; color: var(--teal); }
-    footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 20px; }
+    footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 16px; }
   </style>
 </head>
 <body>
@@ -59,67 +51,67 @@
 <div class="controls">
   <div class="control-group">
     <label>Correlation (ρ): <span id="val-rho">0.75</span></label>
-    <input type="range" id="rho" min="-0.95" max="0.95" step="0.05" value="0.75">
+    <input type="range" id="rho" min="-0.90" max="0.90" step="0.05" value="0.75">
   </div>
   <div class="control-group">
     <label>Mean Study Hrs (μₓ): <span id="val-mux">5.0</span></label>
-    <input type="range" id="mux" min="2" max="8" step="0.5" value="5.0">
+    <input type="range" id="mux" min="2.5" max="7.5" step="0.5" value="5.0">
   </div>
   <div class="control-group">
     <label>Mean Exam Score (μᵧ): <span id="val-muy">72</span></label>
-    <input type="range" id="muy" min="50" max="85" step="1" value="72">
+    <input type="range" id="muy" min="55" max="85" step="1" value="72">
   </div>
   <div class="control-group">
     <label>Slice Condition X = x: <span id="val-sx">6.5</span></label>
-    <input type="range" id="sx" min="1" max="9" step="0.5" value="6.5">
+    <input type="range" id="sx" min="1.5" max="8.5" step="0.5" value="6.5">
   </div>
   <div class="control-group">
     <label>Slice Condition Y = y: <span id="val-sy">80</span></label>
-    <input type="range" id="sy" min="40" max="100" step="2" value="80">
+    <input type="range" id="sy" min="45" max="95" step="2" value="80">
   </div>
 </div>
 
 <div class="grid-2">
   <div class="card">
-    <h3>1. Joint PDF: 3D Surface \( f(x, y) \)</h3>
-    <div id="plot-3d" class="plot-box"></div>
+    <h3>1. Joint PDF: 3D Gaussian Bell Surface f(x, y)</h3>
+    <canvas id="c3d" width="600" height="340"></canvas>
   </div>
   <div class="card">
-    <h3>2. Joint PDF: Elliptical Contours & Conditional Slice Lines</h3>
-    <div id="plot-contour" class="plot-box"></div>
-  </div>
-</div>
-
-<div class="grid-2">
-  <div class="card">
-    <h3>3. Joint CDF: \( F(x, y) = P(X \le x, Y \le y) \)</h3>
-    <div id="plot-cdf" class="plot-box"></div>
-  </div>
-  <div class="card">
-    <h3>4. Marginal Distributions: \( f_X(x) \) & \( f_Y(y) \)</h3>
-    <div id="plot-marginals" class="plot-box"></div>
+    <h3>2. Joint PDF: Elliptical Contours & Slice Planes</h3>
+    <canvas id="ccont" width="600" height="340"></canvas>
   </div>
 </div>
 
 <div class="grid-2">
   <div class="card">
-    <h3>5. Conditional Slice: \( Y \mid X = x \)</h3>
-    <div id="plot-cond-y" class="plot-box"></div>
+    <h3>3. Joint CDF: F(x, y) = P(X ≤ x, Y ≤ y)</h3>
+    <canvas id="ccdf" width="600" height="340"></canvas>
   </div>
   <div class="card">
-    <h3>6. Conditional Slice: \( X \mid Y = y \)</h3>
-    <div id="plot-cond-x" class="plot-box"></div>
+    <h3>4. Marginal Distributions: f_X(x) [Blue] & f_Y(y) [Teal]</h3>
+    <canvas id="cmarg" width="600" height="340"></canvas>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>5. Conditional Slice: Y | X = x (Exam Score Given Study Hours)</h3>
+    <canvas id="ccondy" width="600" height="340"></canvas>
+  </div>
+  <div class="card">
+    <h3>6. Conditional Slice: X | Y = y (Study Hours Given Exam Score)</h3>
+    <canvas id="ccondx" width="600" height="340"></canvas>
   </div>
 </div>
 
 <div class="grid-2">
   <div class="card formula-box">
     <h3>Analytical Formulations</h3>
-    <p><strong>Joint PDF:</strong> \( f(x,y) = \frac{1}{2\pi\sigma_X\sigma_Y\sqrt{1-\rho^2}} \exp\!\left(-\frac{z_X^2 - 2\rho z_X z_Y + z_Y^2}{2(1-\rho^2)}\right) \)</p>
-    <p><strong>Joint CDF:</strong> \( F(x,y) = \int_{-\infty}^x \int_{-\infty}^y f(u,v)\,dv\,du \) (Evaluated numerically)</p>
-    <p><strong>Joint MGF:</strong> \( M(t_1,t_2) = \exp\!\left(\mu_X t_1 + \mu_Y t_2 + \frac{1}{2}(\sigma_X^2 t_1^2 + 2\rho\sigma_X\sigma_Y t_1 t_2 + \sigma_Y^2 t_2^2)\right) \)</p>
-    <p><strong>Joint CF:</strong> \( \varphi(t_1,t_2) = \exp\!\left(i(\mu_X t_1 + \mu_Y t_2) - \frac{1}{2}(\sigma_X^2 t_1^2 + 2\rho\sigma_X\sigma_Y t_1 t_2 + \sigma_Y^2 t_2^2)\right) \)</p>
-    <p><strong>Conditionals:</strong> \( Y|X=x \sim \mathcal{N}\!\left(\mu_Y + \rho\frac{\sigma_Y}{\sigma_X}(x-\mu_X),\, \sigma_Y^2(1-\rho^2)\right) \)</p>
+    <p><strong>Joint PDF:</strong> <code>f(x,y) = [2π·σₓ·σᵧ·√(1−ρ²)]⁻¹ · exp( −(zₓ² − 2ρ·zₓ·zᵧ + zᵧ²) / [2(1−ρ²)] )</code></p>
+    <p><strong>Joint CDF:</strong> <code>F(x,y) = P(X ≤ x, Y ≤ y) = ∫_{-∞}^x ∫_{-∞}^y f(u,v) dv du</code> (Evaluated numerically)</p>
+    <p><strong>Joint MGF:</strong> <code>M(t₁,t₂) = exp( μₓt₁ + μᵧt₂ + ½(σₓ²t₁² + 2ρ·σₓ·σᵧ·t₁t₂ + σᵧ²t₂²) )</code></p>
+    <p><strong>Joint CF:</strong> <code>φ(t₁,t₂) = exp( i(μₓt₁ + μᵧt₂) − ½(σₓ²t₁² + 2ρ·σₓ·σᵧ·t₁t₂ + σᵧ²t₂²) )</code></p>
+    <p><strong>Conditionals:</strong> <code>Y | X=x ~ N( μᵧ + ρ(σᵧ/σₓ)(x − μₓ),  σᵧ²(1−ρ²) )</code></p>
   </div>
   <div class="card">
     <h3>Live Moments & References</h3>
@@ -129,7 +121,7 @@
       <div class="stat"><span>Covariance Cov(X,Y)</span><strong id="stat-cov">+11.25</strong></div>
       <div class="stat"><span>Conditional SD (Y|X)</span><strong id="stat-csd">6.61</strong></div>
     </div>
-    <p style="font-size:0.85rem; color:var(--muted); margin-top:16px; line-height:1.5;">
+    <p style="font-size:0.84rem; color:var(--muted); margin-top:14px; line-height:1.5;">
       <strong>References:</strong><br>
       1. Hogg, R. V., McKean, J. W., & Craig, A. T. (2019). <em>Introduction to Mathematical Statistics</em> (8th ed.). Pearson.<br>
       2. Johnson, R. A., & Wichern, D. W. (2007). <em>Applied Multivariate Statistical Analysis</em> (6th ed.). Pearson.<br>
@@ -141,85 +133,87 @@
 <footer>Prepared for Prof. (Dr.) T.M. Jacob • Department of Statistics, Rajagiri College of Social Sciences</footer>
 
 <script>
-  const sx_sd = 1.5, sy_sd = 10.0;
-  const darkLayout = {
-    paper_bgcolor: '#131c31', plot_bgcolor: '#0f172a',
-    font: { color: '#e2e8f0', size: 11 },
-    margin: { l: 45, r: 20, t: 25, b: 40 }
-  };
+const sx = 1.5, sy = 10.0;
 
-  function normPdf(x, m, s) {
-    return (1 / (s * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - m) / s, 2));
+function normPdf(v, m, s) {
+  return (1 / (s * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((v - m) / s, 2));
+}
+
+function bivPdf(x, y, mux, muy, rho) {
+  const zx = (x - mux) / sx;
+  const zy = (y - muy) / sy;
+  const q = 1 - rho * rho;
+  const denom = 2 * Math.PI * sx * sy * Math.sqrt(q);
+  return Math.exp(-(zx * zx - 2 * rho * zx * zy + zy * zy) / (2 * q)) / denom;
+}
+
+function drawAxes(ctx, w, h, xLabel, yLabel) {
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(50, 20); ctx.lineTo(50, h - 40); ctx.lineTo(w - 20, h - 40);
+  ctx.stroke();
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '12px Segoe UI';
+  ctx.fillText(xLabel, w / 2 - 40, h - 10);
+  ctx.save();
+  ctx.translate(16, h / 2 + 30);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(yLabel, 0, 0);
+  ctx.restore();
+}
+
+function updateAll() {
+  const rho = parseFloat(document.getElementById('rho').value);
+  const mux = parseFloat(document.getElementById('mux').value);
+  const muy = parseFloat(document.getElementById('muy').value);
+  const sliceX = parseFloat(document.getElementById('sx').value);
+  const sliceY = parseFloat(document.getElementById('sy').value);
+
+  document.getElementById('val-rho').textContent = rho.toFixed(2);
+  document.getElementById('val-mux').textContent = mux.toFixed(1);
+  document.getElementById('val-muy').textContent = muy.toFixed(0);
+  document.getElementById('val-sx').textContent = sliceX.toFixed(1);
+  document.getElementById('val-sy').textContent = sliceY.toFixed(0);
+
+  const cov = rho * sx * sy;
+  const csdY = sy * Math.sqrt(1 - rho * rho);
+  const csdX = sx * Math.sqrt(1 - rho * rho);
+  document.getElementById('stat-mean').textContent = '(' + mux.toFixed(1) + ', ' + muy.toFixed(1) + ')';
+  document.getElementById('stat-cov').textContent = (cov >= 0 ? '+' : '') + cov.toFixed(2);
+  document.getElementById('stat-csd').textContent = csdY.toFixed(2);
+
+  // 1. 3D Surface Wireframe
+  const c3 = document.getElementById('c3d'), ctx3 = c3.getContext('2d');
+  ctx3.clearRect(0, 0, c3.width, c3.height);
+  const steps = 32;
+  const peak = bivPdf(mux, muy, mux, muy, rho);
+  for (let j = steps; j >= 0; j--) {
+    ctx3.beginPath();
+    const yVal = 35 + (70 * j) / steps;
+    for (let i = 0; i <= steps; i++) {
+      const xVal = 0.5 + (9.5 * i) / steps;
+      const z = bivPdf(xVal, yVal, mux, muy, rho) / peak;
+      const px = 110 + i * 11 + j * 4.5;
+      const py = 260 - j * 3.2 - z * 145;
+      if (i === 0) ctx3.moveTo(px, py); else ctx3.lineTo(px, py);
+    }
+    ctx3.strokeStyle = 'hsl(' + (190 + (j / steps) * 90) + ', 85%, 60%)';
+    ctx3.lineWidth = 1.6;
+    ctx3.stroke();
   }
+  ctx3.fillStyle = '#94a3b8'; ctx3.font = '12px Segoe UI';
+  ctx3.fillText('Study Hours (X) →', 170, 315);
+  ctx3.fillText('↗ Exam Score (Y)', 430, 220);
 
-  function updatePlots() {
-    const rho = parseFloat(document.getElementById('rho').value);
-    const mux = parseFloat(document.getElementById('mux').value);
-    const muy = parseFloat(document.getElementById('muy').value);
-    const sliceX = parseFloat(document.getElementById('sx').value);
-    const sliceY = parseFloat(document.getElementById('sy').value);
-
-    document.getElementById('val-rho').textContent = rho.toFixed(2);
-    document.getElementById('val-mux').textContent = mux.toFixed(1);
-    document.getElementById('val-muy').textContent = muy.toFixed(0);
-    document.getElementById('val-sx').textContent = sliceX.toFixed(1);
-    document.getElementById('val-sy').textContent = sliceY.toFixed(0);
-
-    const cov = rho * sx_sd * sy_sd;
-    const condSdY = sy_sd * Math.sqrt(1 - rho * rho);
-    const condSdX = sx_sd * Math.sqrt(1 - rho * rho);
-    document.getElementById('stat-mean').textContent = '(' + mux.toFixed(1) + ', ' + muy.toFixed(1) + ')';
-    document.getElementById('stat-cov').textContent = cov.toFixed(2);
-    document.getElementById('stat-csd').textContent = condSdY.toFixed(2);
-
-    const N = 45;
-    const xArr = [];
-    const yArr = [];
-    for (let i = 0; i < N; i++) {
-      xArr.push(0.5 + (9.5 * i) / (N - 1));
-      yArr.push(35 + (70 * i) / (N - 1));
-    }
-    const dx = xArr[1] - xArr[0];
-    const dy = yArr[1] - yArr[0];
-
-    const zPdf = [];
-    const zCdf = [];
-    const denom = 2 * Math.PI * sx_sd * sy_sd * Math.sqrt(1 - rho * rho);
-
-    for (let j = 0; j < N; j++) {
-      const rowPdf = [];
-      for (let i = 0; i < N; i++) {
-        const zx = (xArr[i] - mux) / sx_sd;
-        const zy = (yArr[j] - muy) / sy_sd;
-        const expo = -(zx * zx - 2 * rho * zx * zy + zy * zy) / (2 * (1 - rho * rho));
-        rowPdf.push(Math.exp(expo) / denom);
-      }
-      zPdf.push(rowPdf);
-    }
-
-    for (let j = 0; j < N; j++) {
-      const rowCdf = [];
-      for (let i = 0; i < N; i++) {
-        let sum = 0;
-        for (let jj = 0; jj <= j; jj++) {
-          for (let ii = 0; ii <= i; ii++) {
-            sum += zPdf[jj][ii] * dx * dy;
-          }
-        }
-        rowCdf.push(Math.min(1, sum));
-      }
-      zCdf.push(rowCdf);
-    }
-
-    Plotly.react('plot-3d', [{
-      x: xArr, y: yArr, z: zPdf, type: 'surface', colorscale: 'Viridis', showscale: false
-    }], {
-      paper_bgcolor: '#131c31', plot_bgcolor: '#0f172a', font: { color: '#e2e8f0', size: 11 },
-      margin: { l: 0, r: 0, t: 10, b: 10 },
-      scene: { xaxis: {title: 'Study Hrs (X)'}, yaxis: {title: 'Score (Y)'}, zaxis: {title: 'f(x,y)'} }
-    });
-
-    Plotly.react('plot-contour', [
-      { x: xArr, y: yArr, z: zPdf, type: 'contour', colorscale: 'Viridis', showscale: false },
-      { x: [sliceX, sliceX], y:, mode: 'lines', line: {color: '#f43f5e', width: 2, dash: 'dash'}, name: 'X=' + sliceX },
-      { x: [0.5, 10], y: [sliceY, sliceY], mode: 'lines', line: {color: '#38bdf8', width: 2, dash: 'dash'}, name: 'Y=' + sliceY }
+  // 2. Contour Heatmap + Slice Lines
+  const cc = document.getElementById('ccont'), ctxC = cc.getContext('2d');
+  ctxC.clearRect(0, 0, cc.width, cc.height);
+  const gw = 55, gh = 35;
+  const plotW = cc.width - 70, plotH = cc.height - 60;
+  for (let j = 0; j < gh; j++) {
+    for (let i = 0; i < gw; i++) {
+      const xv = 0.5 + (9.5 * i) / gw;
+      const yv = 35 + (70 * (gh - 1 - j)) / gh;
+      const ratio = Math.min(1, bivPdf(xv, yv, mux, muy, rho) / peak);
+      ctxC.fillStyle = 'rgba(56, 189, 248, ' + (ratio * 0.92) + ')';
